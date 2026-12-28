@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="VC02 通知公告工作台课程项目" />
+    <title>VC02｜通知公告工作台</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="brand">
+        <p class="eyebrow">VC02 · 课程项目演示</p>
+        <h1>通知公告工作台</h1>
+        <p class="subtitle">发布、分类摘要、订阅、检索与已读，在同一套通知中完成。</p>
+      </div>
+      <div class="header-actions">
+        <span id="storageStatus" class="status-pill" aria-live="polite">本地数据已加载</span>
+        <button id="resetButton" class="button button-quiet" type="button">恢复示例数据</button>
+      </div>
+    </header>
+
+    <main class="app-shell">
+      <nav class="view-tabs" aria-label="功能页面">
+        <button class="tab-button is-active" type="button" data-view="reader">读者工作台</button>
+        <button class="tab-button" type="button" data-view="publisher">发布通知</button>
+        <button class="tab-button" type="button" data-view="assistant">公告助手</button>
+        <button class="tab-button" type="button" data-view="review">10 条对照表</button>
+      </nav>
+
+      <section id="readerView" class="view-panel is-active" aria-labelledby="readerHeading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">读者侧</p>
+            <h2 id="readerHeading">查找并阅读通知</h2>
+          </div>
+          <p class="helper-text">订阅的类别会被优先展示；点击通知可查看原文与摘要。</p>
+        </div>
+
+        <div class="reader-controls card">
+          <div class="control-block control-block-wide">
+            <label for="searchInput">关键词检索</label>
+            <input id="searchInput" type="search" placeholder="例如：讲座、作业、宿舍" />
+          </div>
+          <div class="control-block">
+            <label for="categoryFilter">按类别筛选</label>
+            <select id="categoryFilter">
+              <option value="all">全部类别</option>
+              <option value="教务">教务</option>
+              <option value="讲座">讲座</option>
+              <option value="生活">生活</option>
+              <option value="科研">科研</option>
+            </select>
+          </div>
+          <div class="control-block">
+            <label for="listMode">显示范围</label>
+            <select id="listMode">
+              <option value="all">全部通知</option>
+              <option value="subscribed">只看已订阅</option>
+              <option value="unread">只看未读</option>
+            </select>
+          </div>
+        </div>
+
+        <section class="subscription card" aria-labelledby="subscriptionHeading">
+          <div>
+            <h3 id="subscriptionHeading">我的类别订阅</h3>
+            <p class="helper-text">勾选后，相关通知会在列表中优先显示。</p>
+          </div>
+          <div id="subscriptionOptions" class="subscription-options"></div>
+        </section>
+
+        <p id="listSummary" class="list-summary" aria-live="polite"></p>
+        <div id="noticeList" class="notice-list"></div>
+      </section>
+
+      <section id="assistantView" class="view-panel" aria-labelledby="questionHeading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">本地公告问答</p>
+            <h2 id="questionHeading">向已收录通知提问</h2>
+          </div>
+          <p class="helper-text">回答仅依据当前通知；未收录时会明确说明，不能代写作业或提供考试答案。</p>
+        </div>
+        <form id="questionForm" class="card question-form" novalidate>
+          <label for="questionInput">问题</label>
+          <div class="question-row">
+            <input id="questionInput" maxlength="80" placeholder="例如：这周有没有讲座？" />
+            <button class="button" type="submit">查询通知</button>
+          </div>
+        </form>
+        <section id="questionResult" class="card question-result" hidden aria-live="polite">
+          <p id="questionStatus" class="eyebrow"></p>
+          <h3>回答</h3>
+          <p id="questionAnswer"></p>
+          <div id="questionEvidenceWrap" hidden>
+            <h3>依据的已收录通知</h3>
+            <ul id="questionEvidence"></ul>
+          </div>
+        </section>
+      </section>
+
+      <section id="publisherView" class="view-panel" aria-labelledby="publisherHeading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">发布者侧</p>
+            <h2 id="publisherHeading">发布一条通知</h2>
+          </div>
+          <p class="helper-text">先生成类别与摘要建议，再确认或修改后发布。</p>
+        </div>
+
+        <div class="publisher-layout">
+          <form id="publishForm" class="card publish-form" novalidate>
+            <div class="form-grid">
+              <label>
+                发布者身份
+                <input id="authorInput" name="author" maxlength="20" placeholder="例如：张老师" required />
+              </label>
+              <label>
+                发布日期
+                <input id="dateInput" name="date" type="date" required />
+              </label>
+            </div>
+            <label>
+              通知标题
+              <input id="titleInput" name="title" maxlength="40" placeholder="例如：本周人工智能讲座" required />
+            </label>
+            <label>
+              通知正文
+              <textarea id="bodyInput" name="body" rows="8" maxlength="500" placeholder="写清时间、地点、事项和面向对象。正文不能为空。" required></textarea>
+            </label>
+            <label>
+              最终类别
+              <select id="publishCategory" name="category" required>
+                <option value="">请先生成建议或手动选择</option>
+                <option value="教务">教务</option>
+                <option value="讲座">讲座</option>
+                <option value="生活">生活</option>
+                <option value="科研">科研</option>
+              </select>
+            </label>
+            <div class="form-actions">
+              <button id="analyzeButton" class="button button-secondary" type="button">生成类别与摘要</button>
+              <button class="button" type="submit">确认发布</button>
+            </div>
+            <p id="formMessage" class="form-message" aria-live="polite"></p>
+          </form>
+
+          <aside class="assistant-panel card" aria-labelledby="assistantHeading">
+            <div class="assistant-heading">
+              <div>
+                <p class="eyebrow">分类与摘要助手</p>
+                <h3 id="assistantHeading">等待分析</h3>
+              </div>
+              <span class="mock-badge">临时规则实现</span>
+            </div>
+            <p id="assistantHint" class="assistant-hint">填写正文后点击“生成类别与摘要”。当前结果由关键词规则生成，后续可替换为课程允许的助手调用。</p>
+            <dl id="assistantResult" class="assistant-result" hidden>
+              <div>
+                <dt>类别建议</dt>
+                <dd id="assistantCategory"></dd>
+              </div>
+              <div>
+                <dt>短摘要</dt>
+                <dd id="assistantSummary"></dd>
+              </div>
+              <div>
+                <dt>判断依据</dt>
+                <dd id="assistantEvidence"></dd>
+              </div>
+              <div>
+                <dt>结果来源</dt>
+                <dd id="assistantSource"></dd>
+              </div>
+            </dl>
+          </aside>
+        </div>
+      </section>
+
+      <section id="reviewView" class="view-panel" aria-labelledby="reviewHeading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">人工复核</p>
+            <h2 id="reviewHeading">类别与摘要对照表</h2>
+          </div>
+          <p class="helper-text">至少复核 10 条通知；评价会保存在本机。</p>
+        </div>
+        <div class="card table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>通知</th>
+                <th>类别</th>
+                <th>短摘要</th>
+                <th>类别是否合适</th>
+                <th>摘要是否忠实原文</th>
+              </tr>
+            </thead>
+            <tbody id="reviewTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="detailDialog" class="detail-dialog" aria-labelledby="detailTitle">
+      <button id="closeDialog" class="dialog-close" type="button" aria-label="关闭详情">×</button>
+      <p id="detailCategory" class="detail-category"></p>
+      <h2 id="detailTitle"></h2>
+      <p id="detailMeta" class="detail-meta"></p>
+      <section class="detail-block">
+        <h3>短摘要</h3>
+        <p id="detailSummary"></p>
+      </section>
+      <section class="detail-block">
+        <h3>通知原文</h3>
+        <p id="detailBody"></p>
+      </section>
+      <section class="detail-block detail-evidence">
+        <h3>类别与摘要依据</h3>
+        <p id="detailEvidence"></p>
+      </section>
+      <button id="markReadButton" class="button" type="button">标记为已读</button>
+    </dialog>
+
+    <script src="notice-core.js"></script>
+    <script src="notice-tools.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
